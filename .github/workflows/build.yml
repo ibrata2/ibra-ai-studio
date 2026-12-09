@@ -53,10 +53,24 @@ jobs:
         run: ./scripts/prepare-engine.ps1
       - name: تنصيب المكتبات
         run: npm install --no-audit --no-fund
-      - name: بناء ملف التثبيت ونشره بصفحة الإصدارات
+      - name: بناء ملف التثبيت
+        run: npx electron-builder --win nsis --x64 --publish never
+      - name: نشر ملف التثبيت بصفحة الإصدارات
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx electron-builder --win nsis --x64 --publish always
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          cat > notes.md <<'NOTES'
+          ## IBRA AI STUDIO
+          توليد صور وفيديوهات بالذكاء الاصطناعي على حاسبتك — بدون إنترنت، مجاني ومفتوح المصدر.
+
+          - نزّل ملف `IBRA-AI-STUDIO-Setup-*.exe` وثبته.
+          - أول تشغيل يجهز المحرك تلقائياً (~3GB مرة وحدة)، وبعدها نزّل النماذج من «مدير النماذج».
+
+          برمجة وتطوير ابراهيم الخزرجي — https://ibraprogram.netlify.app/
+          NOTES
+          gh release create "v$VER" dist/*.exe dist/*.blockmap dist/latest.yml --target "$GITHUB_SHA" --title "IBRA AI STUDIO $VER" --notes-file notes.md --latest
       - uses: actions/upload-artifact@v4
         with:
           name: IBRA-AI-STUDIO-Setup
