@@ -5,6 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
@@ -70,7 +74,7 @@ jobs:
 
           برمجة وتطوير ابراهيم الخزرجي — https://ibraprogram.netlify.app/
           NOTES
-          gh release create "v$VER" dist/*.exe dist/*.blockmap dist/latest.yml --target "$GITHUB_SHA" --title "IBRA AI STUDIO $VER" --notes-file notes.md --latest
+          gh release create "v$VER" dist/*.exe $(ls dist/*.blockmap dist/latest.yml 2>/dev/null) --target "$GITHUB_SHA" --title "IBRA AI STUDIO $VER" --notes-file notes.md --latest
       - uses: actions/upload-artifact@v4
         with:
           name: IBRA-AI-STUDIO-Setup
