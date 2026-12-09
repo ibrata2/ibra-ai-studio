@@ -1,0 +1,64 @@
+name: بناء ونشر ملف التثبيت
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: فحص الكود
+        run: |
+          for f in src/main/*.js src/renderer/*.js src/catalog.js; do node --check "$f"; done
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: تجربة كل طلبات التوليد على محرك ComfyUI حقيقي
+        run: |
+          git clone --depth 1 https://github.com/comfyanonymous/ComfyUI /tmp/comfy
+          cd /tmp/comfy/custom_nodes
+          git clone --depth 1 https://github.com/city96/ComfyUI-GGUF
+          git clone --depth 1 https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite
+          git clone --depth 1 https://github.com/Kosinkadink/ComfyUI-AnimateDiff-Evolved
+          cp -r $GITHUB_WORKSPACE/engine/ibra_nodes ./ibra_nodes
+          cd /tmp/comfy
+          pip install -q torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r requirements.txt gguf opencv-python-headless imageio-ffmpeg onnxruntime protobuf
+          M=/tmp/comfy/models
+          for f in checkpoints/v1-5-pruned-emaonly-fp16.safetensors checkpoints/sd_xl_base_1.0.safetensors checkpoints/ltxv-2b-0.9.6-distilled-04-25.safetensors diffusion_models/flux1-schnell-Q4_K_S.gguf diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors diffusion_models/wan2.1_fun_inp_1.3B_bf16.safetensors text_encoders/t5-v1_1-xxl-encoder-Q4_K_M.gguf text_encoders/clip_l.safetensors text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors text_encoders/t5xxl_fp8_e4m3fn.safetensors vae/ae.safetensors vae/wan_2.1_vae.safetensors clip_vision/clip_vision_h.safetensors upscale_models/RealESRGAN_x4plus.pth animatediff_models/mm_sd_v15_v2.ckpt loras/test_lora.safetensors; do mkdir -p $M/$(dirname $f); echo x > $M/$f; done
+          python -c "from PIL import Image; Image.new('RGB',(512,512)).save('input/test.png'); Image.new('RGB',(512,512)).save('input/mask.png')"
+          python main.py --cpu --port 8189 --disable-auto-launch > /tmp/comfy.log 2>&1 &
+          for i in $(seq 1 90); do curl -s -o /dev/null http://127.0.0.1:8189/system_stats && break; sleep 2; done
+          cd $GITHUB_WORKSPACE && node tests/validate-workflows.js http://127.0.0.1:8189 || (tail -50 /tmp/comfy.log; exit 1)
+
+  build:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: رقم الإصدار
+        shell: bash
+        run: node -e "const p=require('./package.json');p.version='1.0.'+process.env.GITHUB_RUN_NUMBER;require('fs').writeFileSync('package.json',JSON.stringify(p,null,2))"
+      - name: تجهيز المحرك (بايثون + ComfyUI)
+        shell: pwsh
+        run: ./scripts/prepare-engine.ps1
+      - name: تنصيب المكتبات
+        run: npm install --no-audit --no-fund
+      - name: بناء ملف التثبيت ونشره بصفحة الإصدارات
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx electron-builder --win nsis --x64 --publish always
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IBRA-AI-STUDIO-Setup
+          path: dist/*.exe
+          retention-days: 14

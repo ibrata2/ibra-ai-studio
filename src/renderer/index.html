@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data: blob: http://127.0.0.1:*; media-src 'self' file: blob: http://127.0.0.1:*; connect-src 'self' http://127.0.0.1:* ws://127.0.0.1:* file:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'">
+<title>IBRA AI STUDIO</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+<div class="titlebar"><div class="tb-drag"></div></div>
+
+<div class="app">
+  <!-- الشريط الجانبي -->
+  <aside class="side glass">
+    <div class="brand">
+      <img src="../../build/icon.png" alt="" class="brand-ico">
+      <div><b>IBRA AI</b><small>STUDIO</small></div>
+    </div>
+    <nav id="nav">
+      <button data-page="image" class="active"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg><span>توليد صور</span></button>
+      <button data-page="edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>تعديل الصور</span></button>
+      <button data-page="video"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg><span>توليد فيديو</span></button>
+      <button data-page="gallery"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>المعرض</span></button>
+      <button data-page="queue"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="17" r="3"/></svg><span>قائمة الانتظار</span><em id="qBadge" class="badge" hidden>0</em></button>
+      <div class="nav-sep"></div>
+      <button data-page="models"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span>مدير النماذج</span></button>
+      <button data-page="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg><span>الإعدادات</span></button>
+      <button data-page="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>حول</span></button>
+    </nav>
+    <div class="side-foot">
+      <div id="enginePill" class="pill"><i class="dot"></i><span>المحرك…</span></div>
+      <div id="hwPill" class="hw"></div>
+    </div>
+  </aside>
+
+  <main id="pages">
+    <!-- ======================= توليد صور ======================= -->
+    <section class="page active" id="page-image">
+      <header class="ph"><h1>توليد صور من نص</h1><p>اكتب الوصف بالعربي أو الإنكليزي، والبرنامج يترجمه محلياً.</p></header>
+      <div class="split">
+        <form class="panel glass" id="imgForm">
+          <label class="lbl">النموذج</label>
+          <select id="imgModel" class="inp"></select>
+          <div class="model-note" id="imgModelNote"></div>
+
+          <label class="lbl">الوصف</label>
+          <textarea id="imgPrompt" class="inp ta" rows="4" placeholder="مثال: محارب بابلي بدرع ذهبي واقف قدام بوابة عشتار وقت الغروب، تفاصيل دقيقة"></textarea>
+          <div class="tr-preview" id="imgTr" hidden></div>
+
+          <label class="lbl">القياس</label>
+          <div class="chips" id="imgRatio"></div>
+
+          <div class="row2">
+            <div><label class="lbl">عدد الصور</label>
+              <div class="stepper"><button type="button" data-d="-1">−</button><input id="imgCount" type="number" min="1" max="8" value="1"><button type="button" data-d="1">+</button></div></div>
+            <div><label class="lbl">الجودة</label>
+              <div class="seg" id="imgQuality"><button type="button" data-v="fast">سريع</button><button type="button" data-v="medium" class="on">متوسط</button><button type="button" data-v="high">عالي</button></div></div>
+          </div>
+
+          <label class="lbl">الستايل</label>
+          <div class="styles" id="imgStyles"></div>
+
+          <details class="adv"><summary>خيارات متقدمة</summary>
+            <label class="lbl">أشياء ما تريدها بالصورة (Negative)</label>
+            <textarea id="imgNeg" class="inp ta" rows="2" placeholder="مثال: نص، علامة مائية، تشويه"></textarea>
+            <div class="row2">
+              <div><label class="lbl">البذرة (Seed)</label><input id="imgSeed" class="inp" type="number" placeholder="عشوائي"></div>
+              <div><label class="lbl">الخطوات</label><input id="imgSteps" class="inp" type="number" placeholder="تلقائي"></div>
+            </div>
+            <label class="lbl">LoRA</label>
+            <div id="imgLoras" class="loras"></div>
+            <button type="button" class="btn ghost sm" data-addlora="img">+ إضافة LoRA</button>
+          </details>
+
+          <button type="button" class="btn primary big" id="imgGo"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/></svg> توليد</button>
+        </form>
+        <div class="stage glass" id="imgStage"><div class="empty"><div class="empty-art"></div><p>النتائج تظهر هنا</p></div></div>
+      </div>
+    </section>
+
+    <!-- ======================= تعديل الصور ======================= -->
+    <section class="page" id="page-edit">
+      <header class="ph"><h1>تعديل الصور</h1><p>صورة ← صورة، مسح وإعادة رسم، توسيع، إزالة الخلفية وتكبير الدقة.</p></header>
+      <div class="tabs" id="editTabs">
+        <button data-t="img2img" class="on">صورة ← صورة</button>
+        <button data-t="inpaint">مسح وإعادة رسم</button>
+        <button data-t="outpaint">توسيع الصورة</button>
+        <button data-t="removebg">إزالة الخلفية</button>
+        <button data-t="upscale">تكبير الدقة</button>
+      </div>
+      <div class="split">
+        <form class="panel glass" id="editForm">
+          <div class="pick-row">
+            <button type="button" class="btn ghost" id="editPick">اختيار صورة من الحاسبة</button>
+            <button type="button" class="btn ghost" id="editFromGallery">من المعرض</button>
+          </div>
+          <div data-show="img2img inpaint outpaint">
+            <label class="lbl">النموذج</label>
+            <select id="editModel" class="inp"></select>
+            <label class="lbl">الوصف</label>
+            <textarea id="editPrompt" class="inp ta" rows="3" placeholder="مثال: نفس الشخص بس لابس بدلة رسمية سوداء"></textarea>
+            <div class="tr-preview" id="editTr" hidden></div>
+          </div>
+          <div data-show="img2img">
+            <label class="lbl">قوة التغيير <b id="strengthVal">60%</b></label>
+            <input type="range" id="editStrength" min="15" max="95" value="60" class="range">
+            <div class="hint">قليل = يحافظ على الصورة الأصلية، كثير = يغيرها أكثر</div>
+            <label class="lbl">الستايل</label>
+            <div class="styles" id="editStyles"></div>
+          </div>
+          <div data-show="inpaint">
+            <label class="lbl">حجم الفرشاة <b id="brushVal">40</b></label>
+            <input type="range" id="brush" min="5" max="150" value="40" class="range">
+            <div class="seg" id="brushMode"><button type="button" data-v="paint" class="on">رسم المنطقة</button><button type="button" data-v="erase">ممحاة</button><button type="button" data-v="clear">مسح الكل</button></div>
+            <div class="hint">ارسم فوق الجزء اللي تريد تمسحه ويتعاد رسمه</div>
+          </div>
+          <div data-show="outpaint">
+            <label class="lbl">اتجاه التوسيع</label>
+            <div class="outpad">
+              <label>فوق<input type="number" id="padTop" class="inp" value="0" step="64" min="0" max="768"></label>
+              <label>تحت<input type="number" id="padBottom" class="inp" value="0" step="64" min="0" max="768"></label>
+              <label>يمين<input type="number" id="padRight" class="inp" value="256" step="64" min="0" max="768"></label>
+              <label>يسار<input type="number" id="padLeft" class="inp" value="256" step="64" min="0" max="768"></label>
+            </div>
+            <div class="chips" id="padPresets">
+              <button type="button" data-p="0,0,256,256">عرضي</button><button type="button" data-p="256,256,0,0">طولي</button>
+              <button type="button" data-p="192,192,192,192">كل الجهات</button>
+            </div>
+          </div>
+          <div data-show="upscale">
+            <label class="lbl">نموذج التكبير</label>
+            <select id="upModel" class="inp"></select>
+            <label class="lbl">مقدار التكبير</label>
+            <div class="seg" id="upFactor"><button type="button" data-v="2" class="on">2×</button><button type="button" data-v="4">4×</button></div>
+          </div>
+          <div data-show="removebg"><div class="hint big">يقص العنصر الرئيسي ويحفظ الصورة PNG بخلفية شفافة.</div></div>
+          <button type="button" class="btn primary big" id="editGo">تنفيذ</button>
+        </form>
+        <div class="stage glass edit-stage" id="editStage">
+          <div class="canvas-wrap" id="canvasWrap" hidden>
+            <canvas id="editCanvas"></canvas><canvas id="maskCanvas"></canvas>
+          </div>
+          <div class="empty" id="editEmpty"><div class="empty-art"></div><p>اختار صورة حتى تبدي</p></div>
+          <div class="edit-results" id="editResults"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= توليد فيديو ======================= -->
+    <section class="page" id="page-video">
+      <header class="ph"><h1>توليد فيديو</h1><p>من نص، أو حرّك صورة، وبعدين طوّله أو وصّل أكثر من مقطع من المعرض.</p></header>
+      <div class="tabs" id="vidTabs"><button data-t="t2v" class="on">نص ← فيديو</button><button data-t="i2v">صورة ← فيديو</button></div>
+      <div class="split">
+        <form class="panel glass" id="vidForm">
+          <label class="lbl">النموذج</label>
+          <select id="vidModel" class="inp"></select>
+          <div class="model-note" id="vidModelNote"></div>
+          <div id="vidBaseWrap" hidden><label class="lbl">النموذج الأساسي (SD 1.5)</label><select id="vidBase" class="inp"></select></div>
+          <div data-vshow="i2v">
+            <div class="pick-row"><button type="button" class="btn ghost" id="vidPick">اختيار صورة</button><button type="button" class="btn ghost" id="vidFromGallery">من المعرض</button></div>
+            <div class="vid-thumb" id="vidThumb" hidden></div>
+          </div>
+          <label class="lbl">الوصف</label>
+          <textarea id="vidPrompt" class="inp ta" rows="3" placeholder="مثال: سيارة قديمة تمشي بشارع الرشيد وقت المطر، إضاءة سينمائية"></textarea>
+          <div class="tr-preview" id="vidTr" hidden></div>
+          <label class="lbl">الحركة</label>
+          <div class="chips" id="vidMotion"></div>
+          <label class="lbl">المدة <b id="durVal">3 ثواني</b></label>
+          <input type="range" id="vidDur" min="2" max="5" value="3" class="range">
+          <label class="lbl">القياس</label>
+          <div class="chips" id="vidRatio"></div>
+          <div class="row2">
+            <div><label class="lbl">سرعة الحركة</label><div class="seg" id="vidSpeed"><button type="button" data-v="slow">بطيء</button><button type="button" data-v="normal" class="on">عادي</button><button type="button" data-v="fast">سريع</button></div></div>
+            <div><label class="lbl">الجودة</label><div class="seg" id="vidQuality"><button type="button" data-v="fast">سريع</button><button type="button" data-v="medium" class="on">متوسط</button><button type="button" data-v="high">عالي</button></div></div>
+          </div>
+          <details class="adv"><summary>خيارات متقدمة</summary>
+            <label class="lbl">أشياء ما تريدها (Negative)</label>
+            <textarea id="vidNeg" class="inp ta" rows="2"></textarea>
+            <label class="lbl">البذرة (Seed)</label><input id="vidSeed" class="inp" type="number" placeholder="عشوائي">
+          </details>
+          <div class="eta-note" id="vidEta"></div>
+          <button type="button" class="btn primary big" id="vidGo">توليد الفيديو</button>
+        </form>
+        <div class="stage glass" id="vidStage"><div class="empty"><div class="empty-art v"></div><p>الفيديو يظهر هنا</p></div></div>
+      </div>
+    </section>
+
+    <!-- ======================= المعرض ======================= -->
+    <section class="page" id="page-gallery">
+      <header class="ph row"><div><h1>المعرض</h1><p>كل الصور والفيديوهات محفوظة مع الوصف والإعدادات.</p></div>
+        <div class="gal-tools">
+          <input id="galSearch" class="inp" placeholder="بحث بالوصف…">
+          <div class="seg" id="galFilter"><button data-v="all" class="on">الكل</button><button data-v="image">صور</button><button data-v="video">فيديو</button><button data-v="fav">★ المفضلة</button></div>
+          <button class="btn ghost" id="galSelect">تحديد</button>
+        </div>
+      </header>
+      <div class="sel-bar glass" id="selBar" hidden>
+        <span id="selCount">0 محدد</span>
+        <button class="btn sm" id="selJoin">وصل الفيديوهات</button>
+        <button class="btn sm danger" id="selDelete">حذف</button>
+        <button class="btn sm ghost" id="selCancel">إلغاء</button>
+      </div>
+      <div class="gallery" id="galGrid"></div>
+      <div class="empty" id="galEmpty" hidden><div class="empty-art"></div><p>المعرض فارغ — ابدي بأول تصميم!</p></div>
+    </section>
+
+    <!-- ======================= قائمة الانتظار ======================= -->
+    <section class="page" id="page-queue">
+      <header class="ph row"><div><h1>قائمة الانتظار</h1><p>الطلبات تشتغل وحدة ورا الثانية.</p></div>
+        <div><button class="btn danger" id="qStopAll">إيقاف الكل</button> <button class="btn ghost" id="qClear">مسح المنتهية</button></div></header>
+      <div class="queue" id="qList"></div>
+      <div class="empty" id="qEmpty"><div class="empty-art q"></div><p>ماكو طلبات حالياً</p></div>
+    </section>
+
+    <!-- ======================= مدير النماذج ======================= -->
+    <section class="page" id="page-models">
+      <header class="ph row"><div><h1>مدير النماذج</h1><p>كل النماذج مفتوحة المصدر ومجانية — تنزل مرة وحدة وتشتغل بدون نت.</p></div>
+        <button class="btn ghost" id="openModelsDir">فتح مجلد النماذج</button></header>
+      <div class="hwcard glass" id="hwCard"></div>
+      <h2 class="sec">نماذج الصور</h2><div class="mgrid" id="mImage"></div>
+      <h2 class="sec">نماذج الفيديو</h2><div class="mgrid" id="mVideo"></div>
+      <h2 class="sec">أدوات (تكبير، إزالة خلفية، ترجمة)</h2><div class="mgrid" id="mTool"></div>
+      <h2 class="sec">نماذجي الخاصة و LoRA</h2>
+      <div class="glass panel custom">
+        <div class="pick-row wrap">
+          <button class="btn ghost" data-import="sd15">+ نموذج SD 1.5</button>
+          <button class="btn ghost" data-import="sdxl">+ نموذج SDXL</button>
+          <button class="btn ghost" data-import="flux">+ نموذج FLUX (gguf)</button>
+          <button class="btn ghost" data-import="lora">+ LoRA</button>
+          <button class="btn ghost" data-import="upscale">+ نموذج تكبير</button>
+        </div>
+        <div id="customList" class="clist"></div>
+      </div>
+    </section>
+
+    <!-- ======================= الإعدادات ======================= -->
+    <section class="page" id="page-settings">
+      <header class="ph"><h1>الإعدادات</h1></header>
+      <div class="settings">
+        <div class="glass panel set">
+          <h3>مكان حفظ النماذج</h3><p class="hint">النماذج حجمها كبير — يفضّل تختار قرص ثاني فيه مساحة.</p>
+          <div class="path-row"><code id="setModels"></code><button class="btn ghost sm" id="chModels">تغيير</button></div>
+          <div class="disks" id="setDisks"></div>
+        </div>
+        <div class="glass panel set">
+          <h3>مكان حفظ النتائج</h3>
+          <div class="path-row"><code id="setOutput"></code><button class="btn ghost sm" id="chOutput">تغيير</button><button class="btn ghost sm" id="openOutput">فتح</button></div>
+        </div>
+        <div class="glass panel set">
+          <h3>شكل البرنامج</h3>
+          <div class="seg" id="setTheme"><button data-v="light">فاتح</button><button data-v="dark">داكن</button><button data-v="system">حسب الويندوز</button></div>
+        </div>
+        <div class="glass panel set">
+          <h3>ذاكرة كارت الشاشة</h3>
+          <div class="seg" id="setVram"><button data-v="lowvram">منخفضة (4GB)</button><button data-v="novram">أخف وضع</button><button data-v="normal">عادي (8GB فما فوق)</button></div>
+          <p class="hint">إذا امتلأت الذاكرة أثناء التوليد، البرنامج ينزل تلقائياً لإعدادات أخف ويكمل.</p>
+        </div>
+        <div class="glass panel set">
+          <h3>خيارات</h3>
+          <label class="tog"><input type="checkbox" id="setTranslate"><span></span> ترجمة الوصف العربي تلقائياً للإنكليزي</label>
+          <label class="tog"><input type="checkbox" id="setConfirmSlow"><span></span> نبهني قبل تشغيل نموذج بطيء على حاسبتي</label>
+        </div>
+        <div class="glass panel set">
+          <h3>المحرك</h3>
+          <div id="engineInfo" class="engine-info"></div>
+          <div class="pick-row wrap"><button class="btn ghost sm" id="engRestart">إعادة تشغيل المحرك</button><button class="btn ghost sm" id="engLog">سجل المحرك</button><button class="btn ghost sm" id="hwRecheck">فحص الحاسبة</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= حول ======================= -->
+    <section class="page" id="page-about">
+      <div class="about glass">
+        <img src="../../build/icon.png" class="about-ico" alt="">
+        <h1>IBRA AI STUDIO</h1>
+        <p class="ver" id="aboutVer"></p>
+        <p class="lead">توليد صور وفيديوهات بالذكاء الاصطناعي على حاسبتك — بدون إنترنت، مفتوح المصدر ومجاني.</p>
+        <div class="credit">برمجة وتطوير ابراهيم الخزرجي</div>
+        <div class="links">
+          <a data-ext="https://ibraprogram.netlify.app/" class="lnk"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg><span>موقع تطبيقاتي<small>ibraprogram.netlify.app</small></span></a>
+          <a data-ext="https://t.me/ibraprogram" class="lnk"><svg viewBox="0 0 24 24"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/></svg><span>تيليكرام<small>t.me/ibraprogram</small></span></a>
+          <a data-ext="https://www.tiktok.com/@ibraprogram" class="lnk"><svg viewBox="0 0 24 24"><path d="M14 3v11a3.5 3.5 0 11-3-3.5M14 3c.5 2.5 2.5 4.5 5 4.5"/></svg><span>تيك توك<small>ibraprogram</small></span></a>
+        </div>
+        <details class="oss"><summary>المكونات مفتوحة المصدر</summary>
+          <p>المحرك: ComfyUI (GPL-3.0) مع ComfyUI-GGUF وAnimateDiff-Evolved وVideoHelperSuite. الواجهة: Electron (MIT).<br>
+          النماذج: FLUX.1 schnell (Apache 2.0)، Stable Diffusion 1.5 / DreamShaper (OpenRAIL-M)، SDXL (OpenRAIL++-M)، Wan 2.1 (Apache 2.0)، LTX-Video (رخصة Lightricks)، AnimateDiff (Apache 2.0)، Real-ESRGAN (BSD-3)، ISNet (Apache 2.0)، opus-mt (CC-BY 4.0).</p>
+        </details>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- طبقات -->
+<div class="overlay" id="setupOv" hidden>
+  <div class="modal glass setup">
+    <div class="setup-ico"></div>
+    <h2>تجهيز المحرك</h2>
+    <p id="setupIntro">أول تشغيل بس: البرنامج ينزّل مكتبات الذكاء الاصطناعي (PyTorch ومكتبات ComfyUI) ~3GB. ما تحتاج تسوي شي بإيدك.</p>
+    <div class="steps" id="setupSteps">
+      <div data-s="copy">نسخ ملفات المحرك</div><div data-s="torch">تنزيل PyTorch لكارت الشاشة</div><div data-s="deps">تنزيل مكتبات المحرك</div><div data-s="start">تشغيل المحرك</div>
+    </div>
+    <div class="bar"><i id="setupBar"></i></div>
+    <div class="setup-text" id="setupText"></div>
+    <div class="modal-actions"><button class="btn primary" id="setupGo">ابدأ التجهيز</button><button class="btn ghost" id="setupLog" hidden>عرض السجل</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="welcomeOv" hidden>
+  <div class="modal glass welcome">
+    <h2>أهلاً بك في IBRA AI STUDIO 👋</h2>
+    <p>فحصت حاسبتك، وهذا التقرير:</p>
+    <div class="hwrep" id="welcomeHw"></div>
+    <h3>مكان حفظ النماذج</h3>
+    <div class="disks" id="welcomeDisks"></div>
+    <h3>النماذج المقترحة لحاسبتك</h3>
+    <div class="wlist" id="welcomeModels"></div>
+    <div class="wsum" id="welcomeSum"></div>
+    <div class="modal-actions"><button class="btn primary" id="welcomeGo">تنزيل المحدد والبدء</button><button class="btn ghost" id="welcomeSkip">لاحقاً</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="viewerOv" hidden>
+  <div class="modal glass viewer">
+    <button class="x" id="viewerClose">✕</button>
+    <div class="viewer-media" id="viewerMedia"></div>
+    <div class="viewer-side">
+      <div class="viewer-prompt" id="viewerPrompt"></div>
+      <table class="kv" id="viewerMeta"></table>
+      <div class="viewer-actions" id="viewerActions"></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="pickOv" hidden>
+  <div class="modal glass picker"><button class="x" id="pickClose">✕</button><h2>اختار من المعرض</h2><div class="gallery small" id="pickGrid"></div></div>
+</div>
+
+<div class="overlay" id="confirmOv" hidden>
+  <div class="modal glass confirm"><h2 id="cfTitle"></h2><p id="cfText"></p>
+    <label class="tog" id="cfAgainWrap" hidden><input type="checkbox" id="cfAgain"><span></span> لا تسألني مرة ثانية</label>
+    <div class="modal-actions"><button class="btn primary" id="cfOk">تمام</button><button class="btn ghost" id="cfNo">إلغاء</button></div></div>
+</div>
+
+<div class="overlay light" id="busyOv" hidden><div class="busy glass"><i class="spin"></i><span id="busyText"></span></div></div>
+<div class="toasts" id="toasts"></div>
+
+<script src="workflows.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

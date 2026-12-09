@@ -1,0 +1,76 @@
+{
+  "name": "ibra-ai-studio",
+  "productName": "IBRA AI STUDIO",
+  "version": "1.0.0",
+  "description": "توليد صور وفيديوهات بالذكاء الاصطناعي على حاسبتك بدون إنترنت — برمجة وتطوير ابراهيم الخزرجي",
+  "author": "Ibrahim Al-Khazraji (IBRAPROGRAM)",
+  "license": "MIT",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/validate-workflows.js",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "build": {
+    "appId": "com.ibraprogram.aistudio",
+    "productName": "IBRA AI STUDIO",
+    "artifactName": "IBRA-AI-STUDIO-Setup-${version}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "build/icon.png",
+      "package.json",
+      "!**/*.map"
+    ],
+    "extraResources": [
+      {
+        "from": "build/engine",
+        "to": "engine",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "asar": true,
+    "compression": "normal",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "IBRA AI STUDIO",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "deleteAppDataOnUninstall": false,
+      "language": "1025"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "ibrata2",
+        "repo": "ibra-ai-studio",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.65.2"
+  }
+}
